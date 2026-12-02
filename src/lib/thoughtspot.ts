@@ -102,7 +102,7 @@ export function initThoughtSpot(username: string, password: string) {
         customCSS: { variables: TS_CSS_VARIABLES },
       },
       iconSpriteUrl: TS_ICON_SPRITE_URL,
-      // Global text overrides — replaces "Spotter" -> "Chase Travel AI" (and the
+      // Global text overrides — replaces "Spotter" -> "CTCS AI" (and the
       // landing-page string) as substrings across every embed. Set in init()
       // so it applies to Liveboard, Search/Answer, Spotter and the chatbot.
       content: {
@@ -183,7 +183,7 @@ export function spotterCustomizations(
  * styling, the rules that hide ThoughtSpot's native filter pills/bar, and a
  * direct override for the on-viz action buttons' hover background.
  *
- * The viz action buttons (bell / "Chase Travel AI" / …) read their hover bg from
+ * The viz action buttons (bell / "CTCS AI" / …) read their hover bg from
  * `--ts-var-liveboard-header-action-button-hover-color`, but overriding that
  * variable had no effect (the button falls back to a near-white translucent
  * grey). So we target the exact ThoughtSpot rule seen in DevTools —
@@ -348,6 +348,8 @@ export interface LiveboardSummary {
   description: string;
   authorName: string;
   authorDisplayName: string;
+  /** Author GUID (metadata header `author`), when the search returns it. */
+  authorId?: string;
   modified: number; // epoch ms
   views?: number;
 }
@@ -397,6 +399,7 @@ function mapResult(item: any): LiveboardSummary {
     authorName: header.authorName ?? item.author_name ?? '',
     authorDisplayName:
       header.authorDisplayName ?? header.authorName ?? item.author_name ?? '',
+    authorId: header.author ?? item.author_id,
     modified: header.modified ?? item.modified ?? 0,
     views: item.stats?.views ?? header.views,
   };
@@ -422,6 +425,72 @@ export async function searchLiveboards(
     .map(mapResult)
     .filter((lb) => !!lb.id)
     .sort((a, b) => b.modified - a.modified);
+}
+
+// ---------------------------------------------------------------------------
+// Current user + liveboard deletion
+// ---------------------------------------------------------------------------
+
+/** Privilege that marks a ThoughtSpot administrator. */
+const ADMIN_PRIVILEGE = 'ADMINISTRATION';
+
+export interface CurrentUser {
+  id: string;
+  name: string;
+  isAdmin: boolean;
+}
+
+/** Fetch the signed-in user (id, login name, admin flag) for the REST token. */
+export async function fetchCurrentUser(
+  username: string,
+  password: string,
+): Promise<CurrentUser> {
+  await ensureRestSession(username, password);
+  const res = await fetch(`${THOUGHTSPOT_HOST}/api/rest/2.0/auth/session/user`, {
+    method: 'GET',
+    headers: await restHeaders(),
+  });
+  if (!res.ok) {
+    throw new Error(`Could not load the current user (${res.status})`);
+  }
+  const data = await res.json();
+  const privileges: string[] = data.privileges ?? [];
+  return {
+    id: data.id ?? '',
+    name: data.name ?? '',
+    isAdmin: !!data.super_user || privileges.includes(ADMIN_PRIVILEGE),
+  };
+}
+
+/** Admins can delete any liveboard; everyone else only the ones they authored. */
+export function canDeleteLiveboard(
+  lb: Pick<LiveboardSummary, 'authorName' | 'authorId'>,
+  user: CurrentUser | null,
+): boolean {
+  if (!user) return false;
+  if (user.isAdmin) return true;
+  if (lb.authorId && user.id && lb.authorId === user.id) return true;
+  return (
+    !!lb.authorName &&
+    !!user.name &&
+    lb.authorName.toLowerCase() === user.name.toLowerCase()
+  );
+}
+
+/** Delete a liveboard via REST. ThoughtSpot still enforces edit access server-side. */
+export async function deleteLiveboard(id: string): Promise<void> {
+  const res = await fetch(`${THOUGHTSPOT_HOST}/api/rest/2.0/metadata/delete`, {
+    method: 'POST',
+    headers: await restHeaders(),
+    body: JSON.stringify({ metadata: [{ identifier: id, type: 'LIVEBOARD' }] }),
+  });
+  if (!res.ok) {
+    throw new Error(
+      res.status === 403
+        ? "You don't have permission to delete this liveboard."
+        : `Could not delete the liveboard (${res.status}).`,
+    );
+  }
 }
 
 export function liveboardUrl(id: string): string {

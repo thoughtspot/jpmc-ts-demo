@@ -1,4 +1,4 @@
-// Upgrade prompt shown on the 3rd Ask Chase Travel AI question.
+// Upgrade prompt shown on the 3rd Ask CTCS AI question.
 //  Step 1 (plans): the Premium value prop + "Upgrade to Premium".
 //  Step 2 (checkout): a PLG query-pack offer with Pay Now / Schedule Meeting
 //  and an inline scheduler. Theme-aware via the app's --sl-* tokens.
@@ -15,7 +15,7 @@ interface Props {
 }
 
 const PREMIUM_FEATURES = [
-  'Unlimited Ask Chase Travel AI questions',
+  'Unlimited Ask CTCS AI questions',
   'Drill-down & underlying-data access',
   'CSV, Excel & PDF exports',
   'Priority capacity & lane insights',
@@ -85,7 +85,7 @@ export default function TrialModal({ open, remaining, onClose }: Props) {
             </h2>
             <p className="sl-trial-sub">
               {done === 'paid'
-                ? <>Your counter has been reset to <strong>500 queries</strong>. You can keep asking Chase Travel AI right away.</>
+                ? <>Your counter has been reset to <strong>500 queries</strong>. You can keep asking CTCS AI right away.</>
                 : <>You&rsquo;re booked with <strong>Brian</strong> on <strong>{MONTHS[m]} {selDay}</strong> at <strong>{selSlot}</strong>. A calendar invite is on its way.</>}
             </p>
             <button className="sl-trial-cta" onClick={onClose}>Done</button>
@@ -96,7 +96,7 @@ export default function TrialModal({ open, remaining, onClose }: Props) {
           <div className="sl-trial-body">
             <div className="sl-trial-icon"><Sparkles size={24} /></div>
             <div className="sl-trial-eyebrow">Chase Travel Premium</div>
-            <h2 className="sl-trial-title">Unlock unlimited Chase Travel AI</h2>
+            <h2 className="sl-trial-title">Unlock unlimited CTCS AI</h2>
             <p className="sl-trial-sub">
               {remaining > 0
                 ? <>You have <strong>{remaining}</strong> free question{remaining === 1 ? '' : 's'} left on the trial. </>

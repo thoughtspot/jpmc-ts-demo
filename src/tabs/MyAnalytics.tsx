@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { LiveboardEmbed, useEmbedRef } from '@thoughtspot/visual-embed-sdk/react';
-import { HostEvent } from '@thoughtspot/visual-embed-sdk';
+import {
+  HostEvent,
+  CustomActionsPosition,
+  CustomActionTarget,
+} from '@thoughtspot/visual-embed-sdk';
 import {
   LayoutGrid,
   ArrowLeft,
@@ -9,12 +13,17 @@ import {
   Clock,
   User,
   Plus,
+  Trash2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import {
   searchLiveboards,
   createLiveboard,
   tsCustomizations,
+  fetchCurrentUser,
+  canDeleteLiveboard,
+  deleteLiveboard,
+  CurrentUser,
   LiveboardSummary,
 } from '../lib/thoughtspot';
 import { LIVEBOARD_EMBED_FLAGS } from '../config';
@@ -22,6 +31,11 @@ import { useTier } from '../context/TierContext';
 import { BASIC_DISABLED_ACTIONS, UPGRADE_REASON } from '../lib/tierActions';
 import { useTheme } from '../context/ThemeContext';
 import CreateDashboardModal from '../components/CreateDashboardModal';
+import DeleteDashboardModal from '../components/DeleteDashboardModal';
+
+/** Custom action that deletes the open liveboard (native Delete is hidden in embeds). */
+const DELETE_ACTION_ID = 'delete-liveboard';
+const DELETE_ACTION_NAME = 'Delete';
 
 const Liveboard = LiveboardEmbed as any;
 
@@ -46,6 +60,9 @@ export default function MyAnalytics() {
   const [state, setState] = useState<State>({ status: 'loading' });
   const [selected, setSelected] = useState<LiveboardSummary | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  // null until loaded (or if the lookup fails) — deletion stays hidden then.
+  const [user, setUser] = useState<CurrentUser | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<LiveboardSummary | null>(null);
   const embedRef = useEmbedRef<typeof LiveboardEmbed>();
   // When true, the next liveboard load auto-enters edit mode (freshly created).
   const autoEditRef = useRef(false);
@@ -101,10 +118,23 @@ export default function MyAnalytics() {
     }
   }
 
+  async function handleDelete() {
+    if (!pendingDelete) return;
+    await deleteLiveboard(pendingDelete.id);
+    setPendingDelete(null);
+    setSelected(null); // route back to My Reports
+    load();
+  }
+
   useEffect(() => {
+    fetchCurrentUser(username, password)
+      .then(setUser)
+      .catch(() => setUser(null));
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const canDelete = selected ? canDeleteLiveboard(selected, user) : false;
 
   if (selected) {
     return (
@@ -118,9 +148,31 @@ export default function MyAnalytics() {
         </div>
         <div className="liveboard-wrapper">
           <Liveboard
-            key={theme}
+            key={`${theme}-${selected.id}-${canDelete}`}
             ref={embedRef}
             liveboardId={selected.id}
+            customActions={
+              canDelete
+                ? [
+                    {
+                      id: DELETE_ACTION_ID,
+                      name: DELETE_ACTION_NAME,
+                      position: CustomActionsPosition.MENU,
+                      target: CustomActionTarget.LIVEBOARD,
+                      metadataIds: { liveboardIds: [selected.id] },
+                    },
+                  ]
+                : []
+            }
+            onCustomAction={(payload: any) => {
+              // The action id's location varies by SDK/ThoughtSpot version, so
+              // check the known spots. This embed registers a single custom
+              // action, so an event with no id at all is still ours.
+              const actionId = payload?.id ?? payload?.data?.id ?? payload?.actionId;
+              if (actionId === undefined || actionId === DELETE_ACTION_ID) {
+                setPendingDelete(selected);
+              }
+            }}
             disabledActions={tier === 'basic' ? BASIC_DISABLED_ACTIONS : []}
             disabledActionReason={UPGRADE_REASON}
             customizations={tsCustomizations(theme)}
@@ -128,6 +180,11 @@ export default function MyAnalytics() {
             onLoad={handleLoad}
           />
         </div>
+        <DeleteDashboardModal
+          name={pendingDelete?.name ?? null}
+          onClose={() => setPendingDelete(null)}
+          onConfirm={handleDelete}
+        />
       </div>
     );
   }
@@ -195,8 +252,8 @@ export default function MyAnalytics() {
       {state.status === 'ready' && state.items.length > 0 && (
         <div className="ma-grid">
           {state.items.map((lb) => (
+            <div key={lb.id} className="ma-card-wrap">
             <button
-              key={lb.id}
               className="ma-card"
               onClick={() => openLiveboard(lb)}
             >
@@ -216,6 +273,17 @@ export default function MyAnalytics() {
                 )}
               </div>
             </button>
+            {canDeleteLiveboard(lb, user) && (
+              <button
+                className="ma-card-delete"
+                title="Delete dashboard"
+                aria-label={`Delete ${lb.name}`}
+                onClick={() => setPendingDelete(lb)}
+              >
+                <Trash2 size={15} />
+              </button>
+            )}
+            </div>
           ))}
         </div>
       )}
@@ -224,6 +292,11 @@ export default function MyAnalytics() {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onCreate={handleCreate}
+      />
+      <DeleteDashboardModal
+        name={pendingDelete?.name ?? null}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={handleDelete}
       />
     </div>
   );

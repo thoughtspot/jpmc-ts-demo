@@ -907,7 +907,7 @@ button {
   border-radius: 10px;
 }
 
-/* ---- Toolbar actions (Add Report + Chase Travel AI) ----------------------- */
+/* ---- Toolbar actions (Add Report + CTCS AI) ----------------------- */
 .analytics-toolbar-actions {
   display: flex;
   align-items: center;
@@ -1172,6 +1172,39 @@ button {
   flex-direction: column;
   gap: 10px;
   min-height: 168px;
+}
+.ma-card-wrap {
+  position: relative;
+  display: flex;
+}
+.ma-card-wrap > .ma-card {
+  flex: 1;
+}
+.ma-card-delete {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--sl-muted);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.ma-card-delete:hover {
+  color: #c84b3a;
+  border-color: #c84b3a;
+  background: rgba(200, 75, 58, 0.08);
+}
+.winback-btn-primary.ma-delete-confirm {
+  background: #c84b3a;
+}
+.winback-btn-primary.ma-delete-confirm:hover:not(:disabled) {
+  background: #a93b2c;
 }
 .ma-card:hover {
   transform: translateY(-3px);
@@ -1506,7 +1539,7 @@ button {
   overflow: hidden;
   padding: 6px;
 }
-/* Chase Travel AI tab — the Spotter embed fills the whole content area. */
+/* CTCS AI tab — the Spotter embed fills the whole content area. */
 .tab-spotter {
   width: 100%;
   height: calc(100vh - var(--topbar-h));
@@ -2401,7 +2434,7 @@ button {
   background: var(--sl-green-dark);
 }
 
-/* =====================  Chase Travel AI two-column pane  =================== */
+/* =====================  CTCS AI two-column pane  =================== */
 .sl-ai-overlay {
   position: fixed;
   inset: 0;
@@ -2811,7 +2844,7 @@ button {
   }
 }
 
-/* Ask Chase Travel tab — the Chase Travel AI experience as a full-height page. */
+/* Ask Chase Travel tab — the CTCS AI experience as a full-height page. */
 .tab-ask {
   max-width: none;
 }
@@ -3130,7 +3163,7 @@ button {
   .home-brand-card { max-width: 320px; aspect-ratio: 16 / 10; }
 }
 
-/* Light theme: embed frames (Ask / Chase Travel AI) blend into the page like the liveboards. */
+/* Light theme: embed frames (Ask / CTCS AI) blend into the page like the liveboards. */
 :root:not([data-theme='dark']) .signals-embed,
 :root:not([data-theme='dark']) .ask-embed-wrapper {
   background: transparent;

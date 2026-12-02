@@ -2,7 +2,7 @@
 export interface LoginStat { value: string; label: string; }
 export const CONTENT = {
   "company": "Chase Travel",
-  "aiName": "Chase Travel AI",
+  "aiName": "CTCS AI",
   "website": "https://www.chasetravel.com/",
   "loginTitleHtml": "Chase Travel corporate travel analytics,<br />in one place.",
   "loginSubtitle": "Your live view of chase travel corporate travel analytics — with AI-powered answers on real data. Built on Chase Travel, powered by ThoughtSpot.",
@@ -26,7 +26,7 @@ export const CONTENT = {
     "myReports": "My Reports",
     "analytics": "Corporate Travel Dashboard",
     "inline": "Detail",
-    "spotter": "Chase Travel AI"
+    "spotter": "CTCS AI"
   },
   "analyticsSubtitle": "Your live chase travel corporate travel analytics dashboard",
   "inline": {
@@ -60,7 +60,7 @@ export const CONTENT = {
     "successTitle": "Request submitted"
   },
   "chatbot": {
-    "welcome": "Hi! I'm Chase Travel AI. Ask me about your data.",
+    "welcome": "Hi! I'm CTCS AI. Ask me about your data.",
     "overview": "Chase Travel: Chase Travel corporate travel analytics.",
     "greetingExample": "Booking Count by Traveler Segment Name",
     "examples": [

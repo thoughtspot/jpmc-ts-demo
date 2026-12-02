@@ -65,7 +65,7 @@ export const CADENCE_DETAIL_COLUMNS: Record<
 };
 
 /**
- * Worksheet / model used everywhere Spotter runs — the "Chase Travel AI" Spotter
+ * Worksheet / model used everywhere Spotter runs — the "CTCS AI" Spotter
  * modal (Analytics tab), the Ask Chase Travel Spotter embed, and the host chatbot.
  */
 export const WORKSHEET_ID = import.meta.env.NEXT_PUBLIC_TS_WORKSHEET_ID ?? '';
@@ -204,6 +204,16 @@ export const TS_CSS_VARIABLES: Record<string, string> = {
   '--ts-var-spotterviz-panel-background': '#e8f0fb',
   '--ts-var-spotterviz-thinking-inprogress-header-color': '#0F1F80',
   '--ts-var-spotterviz-thinking-completed-header-color': '#7d7e7f',
+  // SpotterViz starter-prompt cards + chat composer. Their built-in defaults are
+  // a dark slate, which left the dark text unreadable in the light theme.
+  '--ts-var-spotterviz-prompt-card-background': '#FFFFFF',
+  '--ts-var-spotterviz-prompt-card-hover-background': '#eef0f7',
+  '--ts-var-spotterviz-input-background': '#FFFFFF',
+  '--ts-var-spotterviz-input-placeholder-color': '#7d7e7f',
+  '--ts-var-spotterviz-input-cta-color': '#117ACA',
+  '--ts-var-spotterviz-input-cta-hover-color': '#0F5F9E',
+  '--ts-var-spotterviz-border-color': '#d5d9e6',
+  '--ts-var-spotterviz-footer-text-color': '#7d7e7f',
 };
 
 export type ThemeName = 'light' | 'dark';
@@ -346,6 +356,14 @@ export const TS_VARS_DARK: Record<string, string> = {
   '--ts-var-spotterviz-panel-background': '#0b1620',
   '--ts-var-spotterviz-thinking-inprogress-header-color': '#117ACA',
   '--ts-var-spotterviz-thinking-completed-header-color': '#939ea7',
+  '--ts-var-spotterviz-prompt-card-background': '#072b45',
+  '--ts-var-spotterviz-prompt-card-hover-background': '#0d3c60',
+  '--ts-var-spotterviz-input-background': '#0c2337',
+  '--ts-var-spotterviz-input-placeholder-color': '#939ea7',
+  '--ts-var-spotterviz-input-cta-color': '#117ACA',
+  '--ts-var-spotterviz-input-cta-hover-color': '#3a95dc',
+  '--ts-var-spotterviz-border-color': '#0d3c60',
+  '--ts-var-spotterviz-footer-text-color': '#939ea7',
   '--ts-var-spotterviz-tool-feedback-button-background': '#072b45',
   '--ts-var-spotterviz-tool-feedback-button-hover': '#0d3c60',
 };
@@ -598,7 +616,7 @@ export const TS_RULES_DARK: Record<string, Record<string, string>> = {
 };
 
 /**
- * Welcome message for the host-owned Chase Travel AI chatbot
+ * Welcome message for the host-owned CTCS AI chatbot
  * (from jpmorgan-chase_fin.json > appConfig.chatbot.welcomeMessage, lightly adapted).
  */
 export const CHATBOT_WELCOME = CONTENT.chatbot.welcome;
@@ -612,7 +630,7 @@ export const TS_ICON_SPRITE_URL =
   'https://cdn.jsdelivr.net/gh/thoughtspot/tse-demo-builders-pre-built/icons/spotter/generic-02.svg';
 
 /**
- * String customizations — replace "Spotter" with "Chase Travel AI" everywhere,
+ * String customizations — replace "Spotter" with "CTCS AI" everywhere,
  * plus the landing-page description override (from
  * jpmorgan-chase_fin.json > stylingConfig.embeddedContent.strings / stringIDs).
  */
@@ -675,19 +693,19 @@ export const ChaseTravel_EMBED_RULES: Record<string, Record<string, string>> = {
 export const TS_FONT_URL =
   "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap";
 
-/** "Watch video" link shown in the Chase Travel AI pane. */
+/** "Watch video" link shown in the CTCS AI pane. */
 export const ChaseTravel_VIDEO_URL = 'https://www.chase-travel.com/platform/conversations';
 
-/** Sample questions shown on the custom Chase Travel AI landing pane. */
+/** Sample questions shown on the custom CTCS AI landing pane. */
 export const ChaseTravel_SAMPLE_QUESTIONS = [...CONTENT.sampleQuestions];
 
-/** Trial / upgrade prompt shown in the Chase Travel AI pane after the 2nd query. */
+/** Trial / upgrade prompt shown in the CTCS AI pane after the 2nd query. */
 export const ChaseTravel_TRIAL_QUESTIONS = 20;
 export const TRIAL_TRIGGER = CONTENT.trialQuestionTrigger;
 export const ChaseTravel_UPGRADE_URL = CONTENT.website + '/pricing';
 
 /**
- * Hide the Spotter embed's own composer / input bar on the Chase Travel AI screen
+ * Hide the Spotter embed's own composer / input bar on the CTCS AI screen
  * — questions are driven from the host-side pane on the right, so the in-embed
  * "Enter your question" box (and its Quick/Deep toggle) is redundant. Injected
  * via rules_UNSTABLE. Class names are version-fragile; verify via Inspect if a

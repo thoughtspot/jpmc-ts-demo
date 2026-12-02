@@ -1,6 +1,6 @@
 import { CONTENT } from '../content';
 // ---------------------------------------------------------------------------
-// Chase Travel AI chatbot brain (host-owned).
+// CTCS AI chatbot brain (host-owned).
 //
 // Uses Claude to either (a) answer general Chase Travel questions as text, or
 // (b) route a data/analytics question to ThoughtSpot Spotter. The actual data
@@ -47,7 +47,7 @@ export const ChaseTravel_DOCS: Record<string, DocLink> = {
 /** True when an LLM key is configured (drives a small UI hint). */
 export const hasLLM = !!ANTHROPIC_KEY;
 
-const SYSTEM_PROMPT = `You are "Chase Travel AI", the in-app assistant for the Chase Travel revenue-orchestration platform.
+const SYSTEM_PROMPT = `You are "CTCS AI", the in-app assistant for the Chase Travel revenue-orchestration platform.
 
 You handle two kinds of questions:
 1. General Chase Travel / sales-engagement questions — what Chase Travel is, what cadences/Conversations/Deals are, how-to, definitions, best practices. Answer these yourself, concisely (2–5 sentences), in a friendly, professional tone.
@@ -269,7 +269,7 @@ const FAQ: FaqEntry[] = [
   },
   {
     re: /\b(hi|hello|hey|yo|sup)\b/i,
-    text: 'Hi! I’m Chase Travel AI. Ask me about Chase Travel, or ask a data question like “meetings booked this quarter.”',
+    text: 'Hi! I’m CTCS AI. Ask me about Chase Travel, or ask a data question like “meetings booked this quarter.”',
   },
   {
     re: /help|what can (you|i)|how do you work|what should i ask|examples?|what can i ask/i,
@@ -278,7 +278,7 @@ const FAQ: FaqEntry[] = [
   },
   {
     re: /who are you|what are you|your name|are you (a )?(bot|ai|human|real)|who am i (talking|speaking)/i,
-    text: 'I’m Chase Travel AI — the built-in assistant. I can explain how Chase Travel works and answer live questions about your cadences, deals, and pipeline.',
+    text: 'I’m CTCS AI — the built-in assistant. I can explain how Chase Travel works and answer live questions about your cadences, deals, and pipeline.',
     links: [ChaseTravel_DOCS.help],
   },
   {
